@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 
 import pytest
 
-from skye import draw
+from freefall import draw
 from freefall.brain.prompt import DRAW_SECTION, DRAW_VISIBLE_NOTE, GUIDE_PROMPT, GUIDE_PROMPT_V1, system_prompt
 from freefall.commands import (
     ELEMENT_REF_VERBS,

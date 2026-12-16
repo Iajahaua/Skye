@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from skye import catalog
+from freefall import catalog
 from freefall.cli import main
 from freefall.config import Config, load_config
 from freefall.providers import get_provider
@@ -444,7 +444,7 @@ def test_ollama_is_detected_by_spec_or_its_loopback_port():
 
 
 def test_doctor_lists_the_vercel_key_by_name_only(monkeypatch, capsys):
-    from skye import cli
+    from freefall import cli
 
     monkeypatch.setenv("AI_GATEWAY_API_KEY", KEY)
     monkeypatch.setattr(cli, "_perm_checks", lambda: [])

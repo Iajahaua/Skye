@@ -253,7 +253,7 @@ def test_every_frame_of_a_fake_dry_run_session_validates(brain_os, monkeypatch):
     # client names no platform).
     from types import SimpleNamespace
 
-    from skye import platforms
+    from freefall import platforms
     from freefall.act import keys
 
     for module in (keys, platforms):

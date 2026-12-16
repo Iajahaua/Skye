@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from skye import cli, providers
+from freefall import cli, providers
 from freefall.act import backend
 from freefall.act.quartz import DryRunBackend
 from freefall.capture import backends, displays

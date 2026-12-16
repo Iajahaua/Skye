@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from skye import cli
+from freefall import cli
 from freefall.safety import acting
 from freefall.safety.acting import AgentActing
 

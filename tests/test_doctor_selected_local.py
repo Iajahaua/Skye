@@ -3,7 +3,7 @@
 import httpx
 import pytest
 
-from skye import cli
+from freefall import cli
 from freefall.cli import doctor_fixes, main
 from freefall.config import Config
 

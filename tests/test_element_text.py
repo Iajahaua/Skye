@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from skye import elements
+from freefall import elements
 
 
 @pytest.mark.parametrize(

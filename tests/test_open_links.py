@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from skye import instant
+from freefall import instant
 from freefall.commands import Command, Rejected, parse_line, quote
 from freefall.safety.gate import SafetyGate
 from test_brain import make

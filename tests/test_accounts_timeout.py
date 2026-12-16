@@ -7,7 +7,7 @@ import subprocess
 import sys
 import time
 
-from skye import accounts
+from freefall import accounts
 
 
 def _sleeper(tmp_path, timeout=0.1):

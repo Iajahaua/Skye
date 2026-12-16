@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager
 
 import pytest
 
-from skye import server
+from freefall import server
 from freefall.config import Config
 from freefall.mcp import Bridge
 

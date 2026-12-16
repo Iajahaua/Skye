@@ -6,7 +6,7 @@ import asyncio
 import pytest
 from test_firstrun import _session
 
-from skye import config as config_mod
+from freefall import config as config_mod
 from freefall.config import Config
 from freefall.safety import egress
 from freefall.server.session import LiveStartError

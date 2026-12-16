@@ -155,7 +155,7 @@ def decision_cost(counter: dict) -> float:
 class Bench:
     def __init__(self, cfg: Config, *, freefall: Path, fixture: Path, out_dir: Path, log=print):
         self.cfg = cfg
-        self.skye = freefall
+        self.freefall = freefall
         self.fixture = fixture
         self.out_dir = out_dir
         self.log = log
@@ -617,7 +617,7 @@ def _fmt(v, nd=0):
 
 async def bench_live(args, cfg: Config) -> int:
     root = Path(__file__).resolve().parents[2]
-    skye = Path(args.skye or root / "app/build/freefall-client")
+    freefall = Path(args.client or root / "app/build/freefall-client")
     fixture = Path(args.fixture or root / "app/build/FixtureApp.app")
     for p in (freefall, fixture):
         if not p.exists():

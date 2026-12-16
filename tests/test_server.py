@@ -282,7 +282,7 @@ def test_brain_rejects_browser_origins_and_bad_handshakes(monkeypatch):
     from websockets.asyncio.client import connect
     from websockets.asyncio.server import serve as listen
     from websockets.exceptions import InvalidStatus, ConnectionClosedError
-    from skye import server
+    from freefall import server
 
     async def run():
         ready = asyncio.get_running_loop().create_future()
@@ -520,7 +520,7 @@ def test_port_probes_do_not_log_handshake_tracebacks(monkeypatch):
     import logging
     from pathlib import Path
     from websockets.asyncio.server import serve as listen
-    from skye import server
+    from freefall import server
 
     records: list[logging.LogRecord] = []
 

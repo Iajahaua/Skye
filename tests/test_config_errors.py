@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from skye import config
+from freefall import config
 from freefall.cli import main
 
 
