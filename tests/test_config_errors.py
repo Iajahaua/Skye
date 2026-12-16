@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from freefall import config
+from skye import config
 from freefall.cli import main
 
 
@@ -13,7 +13,7 @@ def test_optional_default_config_files_may_be_absent(monkeypatch, tmp_path):
 
 @pytest.mark.parametrize("kind", ["missing", "directory", "malformed"])
 def test_doctor_reports_explicit_config_errors_before_checking_permissions(kind, tmp_path, monkeypatch, capsys):
-    path = tmp_path / "freefall.toml"
+    path = tmp_path / "skye.toml"
     if kind == "directory":
         path.mkdir()
     elif kind == "malformed":

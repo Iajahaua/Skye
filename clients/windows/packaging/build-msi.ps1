@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Build the Freefall MSI for Windows x64: the client and the bundled brain.
+  Build the Skye MSI for Windows x64: the client and the bundled brain.
 
 .DESCRIPTION
-  1. cargo build --locked --release of freefall-windows.
+  1. cargo build --locked --release of skye-windows.
   2. The python.org Windows embeddable Python (pinned version and SHA-256
      below). Its python.exe, DLLs and .pyd files are signed by the Python
      Software Foundation, so Windows Smart App Control (signed or reputable
@@ -15,7 +15,7 @@
      (--require-hashes --no-deps, wheels only, PyPI only, no pip config), then
      the brain built offline from this checkout, by a host Python of the same
      minor version (the embeddable one has no pip).
-  4. WiX Toolset 5 (pinned) builds out\Freefall-<version>-x64.msi.
+  4. WiX Toolset 5 (pinned) builds out\Skye-<version>-x64.msi.
 
   It builds a file. It does not sign, upload or publish anything. It prints
   the shipped executables, DLLs and .pyd files that are not signed (the
@@ -54,13 +54,13 @@ Write-Host "1/4 client (release)"
 $CargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $HOME ".cargo" }
 $PreviousRustFlags = $env:RUSTFLAGS
 try {
-  $env:RUSTFLAGS = "--remap-path-prefix=$Root=freefall --remap-path-prefix=$CargoHome=cargo"
-  cargo build --locked --release --manifest-path (Join-Path $Root "clients\Cargo.toml") -p freefall-windows --bin freefall-windows
+  $env:RUSTFLAGS = "--remap-path-prefix=$Root=skye --remap-path-prefix=$CargoHome=cargo"
+  cargo build --locked --release --manifest-path (Join-Path $Root "clients\Cargo.toml") -p skye-windows --bin skye-windows
   if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
 } finally {
   $env:RUSTFLAGS = $PreviousRustFlags
 }
-Copy-Item -LiteralPath (Join-Path $Root "clients\target\release\freefall-windows.exe") -Destination (Join-Path $Stage "bin")
+Copy-Item -LiteralPath (Join-Path $Root "clients\target\release\skye-windows.exe") -Destination (Join-Path $Stage "bin")
 
 Write-Host "2/4 python.org embeddable Python $PythonVersion, checked and signed"
 $PythonUrl = "https://www.python.org/ftp/python/$PythonVersion/python-$PythonVersion-embed-amd64.zip"
@@ -227,12 +227,12 @@ if ($LASTEXITCODE -ne 0) { throw "the bundled brain does not import" }
 # What mcp needs of the pruned pywin32 (Job Objects for stdio child processes).
 & $Python -I -B -c "import pywintypes, win32api, win32con, win32job, mcp.os.win32.utilities; print('pywin32 ok')"
 if ($LASTEXITCODE -ne 0) { throw "pywin32 as pruned does not import" }
-# The two launchers: freefall.cmd (the Start menu entry) starts the brain
-# through freefall-brain.cmd and asks for tasks. cmd.exe runs them, so no new
+# The two launchers: skye.cmd (the Start menu entry) starts the brain
+# through skye-brain.cmd and asks for tasks. cmd.exe runs them, so no new
 # program ships. Written with CRLF line ends: cmd can miss a `goto` label in a
 # file with LF only, whatever the checkout's line ends are.
 function Test-Ascii([string] $Text) { -not @($Text.ToCharArray() | Where-Object { [int] $_ -gt 127 }) }
-foreach ($Launcher in @("freefall.cmd", "freefall-brain.cmd")) {
+foreach ($Launcher in @("skye.cmd", "skye-brain.cmd")) {
   $Text = [IO.File]::ReadAllText((Join-Path $Here $Launcher))
   if (-not (Test-Ascii $Text)) { throw "$Launcher must be ASCII" }
   [IO.File]::WriteAllText((Join-Path $Stage $Launcher), ($Text -replace "`r?`n", "`r`n"), [Text.Encoding]::ASCII)
@@ -257,9 +257,9 @@ $Body = $LicenseText.Replace('\', '\\').Replace('{', '\{').Replace('}', '\}') -r
 $Needles = @($Root, $Stage) | ForEach-Object { $_; $_.Replace('\', '/') } | Select-Object -Unique
 $CargoNeedles = @($CargoHome) | ForEach-Object { $_; $_.Replace('\', '/') } | Select-Object -Unique
 $Own = @(Get-ChildItem -LiteralPath (Join-Path $Stage "bin") -Recurse -File) +
-  @(Get-ChildItem -LiteralPath $SitePackages -Directory | Where-Object { $_.Name -eq "freefall" -or $_.Name -like "freefall-*.dist-info" } |
+  @(Get-ChildItem -LiteralPath $SitePackages -Directory | Where-Object { $_.Name -eq "freefall" -or $_.Name -like "skye-*.dist-info" } |
     Get-ChildItem -Recurse -File) +
-  @(Get-Item -LiteralPath (Join-Path $Stage "freefall-brain.cmd"))
+  @(Get-Item -LiteralPath (Join-Path $Stage "skye-brain.cmd"))
 if ($Own.Count -lt 3) { throw "the files to check for the cargo home were not found" }
 $Hits = @(Get-ChildItem -LiteralPath $Stage -Recurse -File | Select-String -SimpleMatch -Pattern $Needles -List) +
   @($Own | Select-String -SimpleMatch -Pattern $CargoNeedles -List)
@@ -285,7 +285,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $Tools "wix.exe"))) {
   if ($LASTEXITCODE -ne 0) { throw "cannot install WiX $WixVersion" }
 }
 $Wix = Join-Path $Tools "wix.exe"
-$Msi = Join-Path $Out "Freefall-$Version-x64.msi"
+$Msi = Join-Path $Out "Skye-$Version-x64.msi"
 # The UI extension (license, progress and last pages), pinned to the WiX
 # version, in a cache under out\ (wix reads .wix\extensions in the current
 # folder) so no extension from this machine's global cache is used.
@@ -294,8 +294,9 @@ Push-Location -LiteralPath $Out
 try {
   & $Wix extension add $UiExt
   if ($LASTEXITCODE -ne 0) { throw "cannot add $UiExt" }
-  & $Wix build (Join-Path $Here "Freefall.wxs") -arch x64 -ext $UiExt `
-    -d "Version=$Version" -d "StageDir=$Stage" -d "LicenseRtf=$LicenseRtf" -o $Msi
+  & $Wix build (Join-Path $Here "Skye.wxs") -arch x64 -ext $UiExt `
+    -d "Version=$Version" -d "StageDir=$Stage" -d "LicenseRtf=$LicenseRtf" `
+    -d "IconFile=$(Join-Path $Here 'skye.ico')" -o $Msi
   if ($LASTEXITCODE -ne 0) { throw "wix build failed" }
 } finally {
   Pop-Location

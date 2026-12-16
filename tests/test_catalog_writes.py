@@ -7,7 +7,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from freefall import catalog
+from skye import catalog
 from freefall.cli import main
 from freefall.config import Config
 

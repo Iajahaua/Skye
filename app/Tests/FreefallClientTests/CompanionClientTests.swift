@@ -54,7 +54,7 @@ final class FakeInputs: AudioInputListing {
         var config = SessionConfig()
         config.mode = .drive
         config.driveConsent = false
-        config.targetApp = "NoSuchApp-FreefallTests"
+        config.targetApp = "NoSuchApp-SkyeTests"
         config.flyToTargets = false
         let s = ClientSession(config: config)
         s.connection.sentTap = { _ in }

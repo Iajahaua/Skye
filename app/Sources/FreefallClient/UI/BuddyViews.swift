@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The Drop: a circle (r 9, centre 16,16 in a 28 pt box) with a tangent point
-/// at (3, 3), which is the hotspot.
+/// Skye's ascending arrow in a 28 pt box, with its tip at (3, 3).
 public struct DropShape: Shape {
     public init() {}
     public func path(in rect: CGRect) -> Path {
@@ -9,11 +8,17 @@ public struct DropShape: Shape {
         func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * k, y: rect.minY + y * k) }
         var path = Path()
         path.move(to: p(3, 3))
-        path.addLine(to: p(18.43, 7.34))
-        let c = p(16, 16)
-        let a0 = atan2(7.34 - 16, 18.43 - 16)
-        let a1 = atan2(18.43 - 16, 7.34 - 16)
-        path.addArc(center: c, radius: 9 * k, startAngle: .radians(a0), endAngle: .radians(a1), clockwise: false)
+        path.addLine(to: p(10.5, 9.5))
+        path.addLine(to: p(15, 13))
+        path.addLine(to: p(21.5, 6.5))
+        path.addLine(to: p(21, 12))
+        path.addLine(to: p(25, 12.5))
+        path.addLine(to: p(24, 4))
+        path.addLine(to: p(15.5, 3.5))
+        path.addLine(to: p(16, 7.5))
+        path.addLine(to: p(10, 13.5))
+        path.addLine(to: p(6, 10))
+        path.addLine(to: p(3, 3))
         path.closeSubpath()
         return path
     }
@@ -44,7 +49,7 @@ struct BuddyGlyph: View {
     }
 }
 
-/// The companion body with its state effects. 28 x 28, tip at (3, 3).
+/// The Skye arrow companion with its state effects. 28 x 28, tip at (3, 3).
 public struct BuddyView: View {
     public let state: BuddyState
     public var micLevel: Double = 0
@@ -172,7 +177,7 @@ public struct LabelPill: View {
         .floatingSurface(Capsule(), material: .ultraThinMaterial)
         .fixedSize()
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Freefall, \(text)")
+        .accessibilityLabel("Skye, \(text)")
     }
 
     @ViewBuilder var labelText: some View {
@@ -239,7 +244,7 @@ public struct ConfirmPill: View {
         .floatingSurface(Capsule(), material: .ultraThinMaterial)
         .fixedSize()
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Freefall wants to \(summary.lowercased()) in \(secs) seconds")
+        .accessibilityLabel("Skye wants to \(summary.lowercased()) in \(secs) seconds")
         .accessibilityAction(named: "Cancel", onCancel)
         .accessibilityAction(named: "Do it now", onApprove)
     }

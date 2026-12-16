@@ -1,4 +1,4 @@
-"""Freefall MCP tools. The app is the only live input backend."""
+"""Skye MCP tools. The app is the only live input backend."""
 
 import asyncio
 import hmac
@@ -23,9 +23,9 @@ Mode = Literal["dry-run", "background", "drive", "guide"]
 
 class LocalHTTP(FastMCP):
     def streamable_http_app(self):
-        token = os.environ.get("FREEFALL_MCP_TOKEN", "")
+        token = os.environ.get("SKYE_MCP_TOKEN") or os.environ.get("FREEFALL_MCP_TOKEN", "")
         if len(token) < 32 or not token.isascii() or not token.isprintable() or " " in token:
-            raise ValueError("Set FREEFALL_MCP_TOKEN to a random token (32+ printable ASCII characters, no spaces)")
+            raise ValueError("Set SKYE_MCP_TOKEN to a random token (32+ printable ASCII characters, no spaces)")
         expected = ("Bearer " + token).encode()
         app = super().streamable_http_app()
 
@@ -78,7 +78,7 @@ class Bridge:
         return reader, writer, token
 
     async def call(self, op, **args):
-        path = socket_path(int(os.getenv("FREEFALL_PORT", "8765")))
+        path = socket_path(int(os.getenv("SKYE_PORT") or os.getenv("FREEFALL_PORT", "8765")))
         conn = None
         if sys.platform == "win32":
             conn = await self._open_windows(path)

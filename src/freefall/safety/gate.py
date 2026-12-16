@@ -2,7 +2,7 @@
 
 Order of checks:
 1. Hard deny rules (dangerous shell text, typing into a terminal like `sudo`,
-   a typed Freefall agent with its checks off). Typing a Freefall command
+   a typed Skye agent with its checks off). Typing a Skye command
    that starts an agent asks.
 2. Always-confirm rules (key combos that delete files, quit an app or close
    a window or tab, send shortcuts, typed text with a line break: it presses Return mid-text, which can send
@@ -166,8 +166,8 @@ LINE_BREAKS = frozenset("\n\r\x03\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029")
 # The same set inside a regex character class.
 _BREAKS = "".join(re.escape(ch) for ch in sorted(LINE_BREAKS))
 
-# Typing a command that starts another Freefall agent (public #63: under
-# --live the model retyped a `freefall run --live --yes-live ...` it saw on
+# Typing a command that starts another Skye agent (public #63: under
+# --live the model retyped a `skye run --live --yes-live ...` it saw on
 # screen into a terminal and pressed Return, at risk 0). Such a command asks;
 # one that also turns the new agent's checks off is refused. Versions before
 # the CLI took whole flag names only read `--yes` as --yes-live and `--no-c`
@@ -220,7 +220,7 @@ _CONTINUATION = re.compile(rf"\\[{_BREAKS}]")
 
 
 def starts_freefall_agent(text: str) -> str | None:
-    """'deny' when the text runs a Freefall agent with its checks off,
+    """'deny' when the text runs a Skye agent with its checks off,
     'confirm' when it runs one at all, else None."""
     found = None
     for t in dict.fromkeys(_CONTINUATION.sub("", v) for v in (text, normalize_for_deny(text))):
@@ -336,7 +336,7 @@ def _tab_then_press(text: str) -> bool:
 
 
 # The line typed since the last Return. A command typed in pieces (`type
-# "freefall run "`, `type "--live --yes-live"`, `press return`) passes each
+# "skye run "`, `type "--live --yes-live"`, `press return`) passes each
 # piece's check, so the Return that runs it checks the whole line again against
 # the deny and agent rules. One record per session (TypedLine), so it spans
 # the session's tasks and direct commands, clicks and focus changes (the gate
@@ -696,9 +696,9 @@ class SafetyGate:
             return Verdict("deny", "dangerous shell text")
         agent = starts_freefall_agent(text)
         if agent == "deny":
-            return Verdict("deny", "starts another Freefall agent with its checks off")
+            return Verdict("deny", "starts another Skye agent with its checks off")
         if agent == "confirm":
-            return Verdict("confirm", "starts another Freefall agent")
+            return Verdict("confirm", "starts another Skye agent")
         return None
 
     def rule_check(self, cmd: Command, held: Iterable[str] = ()) -> Verdict | None:

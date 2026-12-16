@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from freefall import cli
+from skye import cli
 from freefall.config import ConfigError, load_config
 
 

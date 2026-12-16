@@ -5,7 +5,7 @@ to Program Files and added bin\\ to PATH, so to a new user it looked like
 nothing happened. The installer now shows the license, its progress and a
 last page that names the install folder; a Start menu entry starts the brain
 and asks for tasks through a cmd launcher (no new program); and Apps and
-features lists Freefall. The CI and release msi jobs install the built MSI,
+features lists Skye. The CI and release msi jobs install the built MSI,
 check all of that and remove it (check-msi.ps1). These tests read the files;
 the MSI is built and installed on Windows in CI.
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "clients/windows/packaging"
-WXS_TEXT = (PKG / "Freefall.wxs").read_text(encoding="utf-8")
+WXS_TEXT = (PKG / "Skye.wxs").read_text(encoding="utf-8")
 SCRIPT = (PKG / "build-msi.ps1").read_text(encoding="utf-8")
 START = (PKG / "freefall.cmd").read_text(encoding="utf-8")
 CHECK = (PKG / "check-msi.ps1").read_text(encoding="utf-8")
@@ -35,7 +35,7 @@ def test_the_package_keeps_its_identity():
     pkg = wxs().find(f"{W}Package")
     # The same upgrade code, so a new MSI upgrades the v0.2.0 one in place.
     assert pkg.get("UpgradeCode") == "8CE23E8A-4ACA-422D-93C7-FC73103F1D20"
-    assert pkg.get("Scope") == "perMachine" and pkg.get("Name") == pkg.get("Manufacturer") == "Freefall"
+    assert pkg.get("Scope") == "perMachine" and pkg.get("Name") == pkg.get("Manufacturer") == "Skye"
     assert pkg.find(f"{W}MajorUpgrade") is not None
 
 
@@ -45,7 +45,7 @@ def test_a_start_menu_entry_runs_the_launcher():
     assert len(menu) == 1
     (comp,) = menu[0].findall(f"{W}Component")
     (link,) = comp.findall(f"{W}Shortcut")
-    assert link.get("Name") == "Freefall" and link.get("Target") == "[INSTALLFOLDER]freefall.cmd"
+    assert link.get("Name") == "Skye" and link.get("Target") == "[INSTALLFOLDER]freefall.cmd"
     assert link.get("WorkingDirectory") == "INSTALLFOLDER"
     key = comp.find(f"{W}RegistryValue")
     assert key.get("KeyPath") == "yes" and key.get("Root") == "HKCU"  # ICE43
@@ -79,7 +79,7 @@ def test_apps_and_features_lists_it_with_links_and_no_modify():
 # What <ui:WixUI Id="WixUI_Minimal"/> links in from the WiX 5.0.2 UI extension
 # (wixtoolset/wix tag v5.0.2, src/ext/UI/wixlib: WixUI_Minimal.wxs, Common.wxs,
 # Common_Platform.wxi for x64, and the dialogs they reference). A symbol defined
-# both there and in Freefall.wxs fails the link: public msi job on 3008523,
+# both there and in Skye.wxs fails the link: public msi job on 3008523,
 # "WIX0091: Duplicate Property with identifier ARPNOMODIFY". Taken from the
 # sources by following UIRef, DialogRef, Publish and Show references; update it
 # when build-msi.ps1 moves to another WiX version.
@@ -152,7 +152,7 @@ def test_the_build_pins_the_ui_extension_and_passes_the_license():
 def test_no_new_program_ships_for_the_start_menu():
     # The only program the build copies in is the client; cmd.exe runs the launchers.
     copied = re.findall(r"Copy-Item -LiteralPath \(Join-Path [^)]*\"([^\"]+\.exe)\"\)", SCRIPT)
-    assert copied == ["clients\\target\\release\\freefall-windows.exe"]
+    assert copied == ["clients\\target\\release\\skye-windows.exe"]
     assert 'foreach ($Launcher in @("freefall.cmd", "freefall-brain.cmd"))' in SCRIPT
     assert '($Text -replace "`r?`n", "`r`n")' in SCRIPT, "launchers are written with CRLF"
 
@@ -171,7 +171,7 @@ def test_the_launcher_starts_the_brain_once_and_runs_tasks_in_dry_run():
     # Says plainly, before anything, that the Windows preview does not act yet.
     notice = START.index("It does not click or type yet.")
     assert notice < START.index('"%CLIENT%"') and "plans each task and shows what it would do" in START
-    assert 'start "Freefall brain" /min "%HERE%freefall-brain.cmd"' in body
+    assert 'start "Skye brain" /min "%HERE%freefall-brain.cmd"' in body
     # A typed task stays text: delayed expansion, quotes dropped, one argument.
     assert "setlocal EnableDelayedExpansion" in body and 'set "TASK=!TASK:"=!"' in body
     assert '"!CLIENT!" --text "!TASK!"' in body
@@ -183,13 +183,13 @@ def test_ci_and_release_install_check_and_remove_the_msi():
         job = re.search(r"(?ms)^  msi:\n(.*?)(?=^  [\w-]+:\n|\Z)", text).group(1)
         assert job.index("build-msi.ps1") < job.index("check-msi.ps1"), name
     for needle in (
-        'DisplayName -ceq "Freefall"',
-        "Start Menu\\Programs\\Freefall.lnk",
+        'DisplayName -ceq "Skye"',
+        "Start Menu\\Programs\\Skye.lnk",
         'Join-Path $InstallDir "freefall.cmd"',
         "/qn",
         "/l*v",
         "-notin @(0, 3010, 1641)",
-        "still lists Freefall after uninstall",
+        "still lists Skye after uninstall",
         "is still there after uninstall",
         "import freefall.cli, pywintypes, win32api, win32con, win32job, mcp.os.win32.utilities",
     ):

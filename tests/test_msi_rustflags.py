@@ -18,7 +18,7 @@ def test_msi_restores_rustflags(tmp_path, original, outcome):
     script = tmp_path / SCRIPT
     script.parent.mkdir(parents=True)
     shutil.copyfile(Path(__file__).resolve().parents[1] / SCRIPT, script)
-    client = tmp_path / "clients/target/release/freefall-windows.exe"
+    client = tmp_path / "clients/target/release/skye-windows.exe"
     client.parent.mkdir(parents=True)
     client.write_bytes(b"fixture")
     env = dict(os.environ, CARGO_OUTCOME=outcome)
@@ -34,8 +34,8 @@ def test_msi_restores_rustflags(tmp_path, original, outcome):
         $global:observed = $env:RUSTFLAGS
         if ($env:CARGO_OUTCOME -eq 'throw') { throw 'cannot start cargo' }
         $global:LASTEXITCODE = if ($env:CARGO_OUTCOME -eq 'failure') { 1 } else { 0 }
-        $exe = Join-Path (Get-Location) 'clients\target\release\freefall-windows.exe'
-        @{ reason = 'compiler-artifact'; target = @{ name = 'freefall-windows' }; executable = $exe } |
+        $exe = Join-Path (Get-Location) 'clients\target\release\skye-windows.exe'
+        @{ reason = 'compiler-artifact'; target = @{ name = 'skye-windows' }; executable = $exe } |
             ConvertTo-Json -Compress
     }
     function Invoke-WebRequest { throw 'stopped before download' }

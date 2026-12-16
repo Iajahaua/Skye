@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from freefall import bench_live
+from skye import bench_live
 from freefall.audio.sources import write_wav
 from freefall.commands import Command, parse_all
 from freefall.config import Config
@@ -153,7 +153,7 @@ def test_bench_picks_bundled_native_client_or_override(monkeypatch, tmp_path, ov
         pass
 
     def bench(_cfg, *, freefall: Path, fixture, out_dir):
-        assert freefall == expected
+        assert skye == expected
         assert fixture == build / "FixtureApp.app"
         raise NativeClientSelected
 

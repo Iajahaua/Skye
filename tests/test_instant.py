@@ -13,7 +13,7 @@ from io import BytesIO
 import pytest
 from PIL import Image
 
-from freefall import instant
+from skye import instant
 from freefall.commands import Command, Rejected, parse_line
 from freefall.config import Config
 from freefall.safety.gate import SafetyGate

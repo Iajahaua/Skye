@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from freefall import accounts
+from skye import accounts
 from freefall.cli import agent_accounts_check
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="shell-script fakes and POSIX ownership checks")

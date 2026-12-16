@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from freefall import audio
+from skye import audio
 from freefall.audio.stt import make_stt, missing_key
 from freefall.cli import _voice_start
 from freefall.config import Config

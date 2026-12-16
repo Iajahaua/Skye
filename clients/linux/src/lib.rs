@@ -1,4 +1,4 @@
-//! Freefall client for Linux.
+//! Skye client for Linux.
 //!
 //! The session, protocol, safety and privacy rules come from
 //! `freefall-client-core`. This crate adds the Linux backends:
@@ -57,7 +57,7 @@ use freefall_client_core::session::UserMonitor;
 
 use crate::monitor::ChannelMonitor;
 
-pub const CLIENT_NAME: &str = "freefall-linux/0.1";
+pub const CLIENT_NAME: &str = "skye-linux/0.1";
 
 /// Shown before the first frame: what is shared, with whom, and how to stop.
 pub fn disclosure(a: &Args) -> String {
@@ -66,7 +66,7 @@ pub fn disclosure(a: &Args) -> String {
         None => "your full screen (display 1)".into(),
     };
     format!(
-        "Freefall is sharing {what} with the brain at {} until this run ends. \
+        "Skye is sharing {what} with the local brain at {} until this run ends. \
          Press Esc twice to stop everything (on Wayland: the stop shortcut you confirm).",
         a.brain
     )

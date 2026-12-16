@@ -47,7 +47,7 @@ def _ignore_real_codex_install(monkeypatch):
 
 @pytest.fixture
 def codex(tmp_path, monkeypatch):
-    """A `codex` executable that is the stub, plus its JSONL log. Freefall gives
+    """A `codex` executable that is the stub, plus its JSONL log. Skye gives
     Codex a trimmed environment, so the stub's settings travel in a file the
     wrapper loads, not in environment variables."""
     if sys.platform == "win32":
@@ -166,13 +166,13 @@ def test_a_cloned_repo_config_cannot_choose_the_codex_binary(tmp_path, monkeypat
     planted = make_exe(tmp_path / "repo/tools/codex")
     monkeypatch.setattr(config, "CONFIG_PATHS", [tmp_path / "none.toml", config.CWD_CONFIG])
     monkeypatch.chdir(tmp_path / "repo")
-    (tmp_path / "repo/freefall.toml").write_text(
+    (tmp_path / "repo/skye.toml").write_text(
         f'codex_bin = {json.dumps(str(planted))}\ncodex_effort = "medium"\n', encoding="utf-8"
     )
     cfg = config.load_config()
     assert cfg.codex_bin == "" and cfg.codex_effort == "medium"  # harmless settings still apply
     assert "codex_bin" in capsys.readouterr().err
-    assert config.load_config(tmp_path / "repo/freefall.toml").codex_bin == str(planted)  # explicit --config
+    assert config.load_config(tmp_path / "repo/skye.toml").codex_bin == str(planted)  # explicit --config
 
 
 @posix_only
@@ -749,7 +749,7 @@ async def send(ws, kind, **data):
 
 
 def test_open_a_new_safari_tab_reaches_a_dry_run_action_on_fixture_app(codex):
-    """The done check: speech-free text task -> Freefall brain -> chatgpt: provider ->
+    """The done check: speech-free text task -> Skye brain -> chatgpt: provider ->
     stub Codex app-server -> freefall_commands tool -> safety gate -> dry-run
     command for the FixtureApp client, acknowledged, task done."""
     cfg = Config(provider="chatgpt:", decider="local", codex_bin=codex.exe, data_dir=str(codex.home / "data"))

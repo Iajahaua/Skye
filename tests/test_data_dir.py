@@ -1,4 +1,4 @@
-"""~/.freefall holds the brain's control socket, so it must stay private (0700)."""
+"""~/.skye holds the brain's control socket, so it must stay private (0700)."""
 
 import pytest
 

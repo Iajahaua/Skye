@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from freefall import audio, cli
+from skye import audio, cli
 from freefall.config import Config
 from freefall.decide import Answer
 

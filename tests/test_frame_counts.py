@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from freefall import cli
+from skye import cli
 from freefall.config import load_config
 
 

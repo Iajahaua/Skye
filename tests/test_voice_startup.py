@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from freefall import audio
+from skye import audio
 from freefall.cli import _voice_start
 
 

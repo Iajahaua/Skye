@@ -20,8 +20,8 @@ from pathlib import Path
 
 from brain_host import as_brain_host
 
-from freefall import commands as c
-from freefall import draw
+from skye import commands as c
+from skye import draw
 from freefall.act import keys
 from freefall.elements import ElementTable
 

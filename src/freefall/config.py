@@ -1,7 +1,7 @@
 """Typed configuration from TOML + environment + CLI overrides.
 
 Lookup order (later wins): defaults, ~/.config/freefall/config.toml,
-./freefall.toml, environment (FREEFALL_*), CLI flags. The
+./skye.toml, environment (SKYE_*; legacy FREEFALL_* is still accepted), CLI flags. The
 working-directory file may not set keys, endpoints or safety settings
 (CWD_CONFIG_UNTRUSTED).
 
@@ -61,9 +61,11 @@ FREEFALL_ENVS = {
     "FREEFALL_DEXTER_ALLOW_CLEARTEXT": "dexter_allow_cleartext",
 }
 
-CWD_CONFIG = Path("freefall.toml")
+CWD_CONFIG = Path("skye.toml")
+LEGACY_CWD_CONFIG = Path("freefall.toml")
 CONFIG_PATHS = [
     Path.home() / ".config" / "freefall" / "config.toml",
+    LEGACY_CWD_CONFIG,
     CWD_CONFIG,
 ]
 # A config file in the working directory can ride along with a cloned repo.
@@ -262,7 +264,7 @@ class Config:
     # ChatGPT plan (provider "chatgpt:"): runs the user's own Codex CLI. Off
     # unless that provider is picked. "" = find a trusted `codex` in the usual
     # install folders, then absolute PATH folders; else an absolute path. Never
-    # installed or downloaded by Freefall, and never set by ./freefall.toml.
+    # installed or downloaded by Skye, and never set by a working-directory config.
     codex_bin: str = ""
     codex_effort: str = "low"  # reasoning effort per planner turn; "" = the model's default
 
@@ -280,7 +282,7 @@ class Config:
     runs_dir: str = "runs"
     log_sessions: bool = False  # serve: write one JSONL timing log per app session to runs_dir
     data_dir: str = str(Path.home() / ".freefall")
-    # Per-app notes (data_dir/app-notes.json, `freefall notes`): sent to the
+    # Per-app notes (data_dir/app-notes.json, `skye notes`): sent to the
     # model only for the app they are written for. False: never sent. A
     # client can turn them off per session (session.create `app_notes: false`).
     app_notes: bool = True
@@ -313,7 +315,11 @@ class Config:
         """The configured URL before check_base_url. Only for callers with a
         stricter check of their own (whisper-local: loopback only, in
         audio/stt.loopback_url)."""
-        env = os.environ.get(f"FREEFALL_{vendor.upper().replace('-', '_')}_BASE_URL")
+        prefix = "SKYE_"
+        suffix = f"{vendor.upper().replace('-', '_')}_BASE_URL"
+        env = os.environ.get(prefix + suffix)
+        if env is None:
+            env = os.environ.get("FREEFALL_" + suffix)
         return (env or self.base_urls.get(vendor) or "").rstrip("/")
 
     def ollama_think(self, model: str) -> bool:
@@ -442,7 +448,7 @@ def _untrusted(data: dict[str, Any]) -> dict[str, Any]:
     dropped = [k for k in data if str(k).replace("-", "_") in CWD_CONFIG_UNTRUSTED]
     if dropped:
         print(
-            f"warning: ignoring {', '.join(dropped)} from ./freefall.toml (a working-directory "
+            f"warning: ignoring {', '.join(dropped)} from the working-directory config (a "
             "config may not change keys, endpoints or safety checks; use the user config or --config)",
             file=sys.stderr,
             flush=True,
@@ -473,20 +479,29 @@ def load_config(path: str | Path | None = None, overrides: dict[str, Any] | None
         try:
             # Windows PowerShell 5.1 writes a leading BOM with -Encoding UTF8.
             data = tomllib.loads(p.read_bytes().decode("utf-8-sig"))
-            if path is None and p == CWD_CONFIG:
+            if path is None and p in (CWD_CONFIG, LEGACY_CWD_CONFIG):
                 data = _only_adds_exclusions(cfg, _untrusted(data))
             _apply(cfg, data)
         except (OSError, ValueError) as exc:
             detail = exc.strerror if isinstance(exc, OSError) else str(exc)
             raise ConfigError(f"cannot read config {p}: {detail}") from exc
     for f in fields(cfg):
-        env = f"FREEFALL_{f.name.upper()}"
+        env = f"SKYE_{f.name.upper()}"
+        legacy_env = f"FREEFALL_{f.name.upper()}"
         raw = os.environ.get(env)
+        if raw is None:
+            raw = os.environ.get(legacy_env)
+            if raw is not None:
+                env = legacy_env
         if raw is not None and not isinstance(getattr(cfg, f.name), dict):
             setattr(cfg, f.name, _coerce(getattr(cfg, f.name), raw, env))
-    for env, name in FREEFALL_ENVS.items():
-        if os.environ.get(env):
-            setattr(cfg, name, _coerce(getattr(cfg, name), os.environ[env], env))
+    for legacy_env, name in FREEFALL_ENVS.items():
+        env = legacy_env.replace("FREEFALL_", "SKYE_", 1)
+        value = os.environ.get(env)
+        if value is None:
+            env, value = legacy_env, os.environ.get(legacy_env)
+        if value:
+            setattr(cfg, name, _coerce(getattr(cfg, name), value, env))
     if overrides:
         _apply(cfg, {k: v for k, v in overrides.items() if v is not None})
     # Path("") is the current directory. Only store notes, tasks or logs

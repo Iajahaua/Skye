@@ -15,7 +15,7 @@ FREEFALL_CLIENT="$ROOT/app/.build/debug/freefall-client"
 FAKE="$ROOT/tests/fake_github.py"
 W="$ROOT/.scratch/e2e-update"
 APPS="$W/Applications"
-APP="$APPS/Freefall.app"
+APP="$APPS/Skye.app"
 PROFILE="$W/profile"
 ID="ai.freefall.app.e2e-stub"
 
@@ -43,8 +43,8 @@ version() { /usr/bin/plutil -extract CFBundleShortVersionString raw "$1/Contents
 
 make_app() {  # make_app DIR VERSION
   mkdir -p "$1/Contents/MacOS" "$1/Contents/Resources"
-  printf '#!/bin/sh\necho "stub %s"\n' "$2" > "$1/Contents/MacOS/Freefall"
-  chmod 755 "$1/Contents/MacOS/Freefall"
+  printf '#!/bin/sh\necho "stub %s"\n' "$2" > "$1/Contents/MacOS/Skye"
+  chmod 755 "$1/Contents/MacOS/Skye"
   /usr/bin/plutil -create xml1 "$1/Contents/Info.plist"
   /usr/bin/plutil -insert CFBundleIdentifier -string "$ID" "$1/Contents/Info.plist"
   /usr/bin/plutil -insert CFBundleShortVersionString -string "$2" "$1/Contents/Info.plist"
@@ -55,10 +55,10 @@ make_app() {  # make_app DIR VERSION
 
 # ------------------------------------------------------------------ fixtures
 make_app "$APP" 0.2.0
-make_app "$W/v3/Freefall.app" 0.3.0
-/usr/bin/hdiutil create -quiet -volname Freefall -srcfolder "$W/v3" -format UDZO -ov "$W/Freefall-macOS.dmg"
+make_app "$W/v3/Skye.app" 0.3.0
+/usr/bin/hdiutil create -quiet -volname Freefall -srcfolder "$W/v3" -format UDZO -ov "$W/Skye-macOS.dmg"
 "$PY" -I "$FAKE" keygen --private "$W/key.b64" --public "$W/keys.json"
-"$PY" -I "$FAKE" release --dir "$W/feed" --version 0.3.0 --asset "macos-arm64=$W/Freefall-macOS.dmg" --key "$W/key.b64" >/dev/null
+"$PY" -I "$FAKE" release --dir "$W/feed" --version 0.3.0 --asset "macos-arm64=$W/Skye-macOS.dmg" --key "$W/key.b64" >/dev/null
 REL="$W/feed/v0.3.0"
 "$PY" -I "$FAKE" serve --dir "$W/feed" --port-file "$W/port" >"$W/server.log" 2>&1 &
 SERVER=$!
@@ -72,7 +72,7 @@ echo "fixtures ready in $(( $(date +%s) - T0 ))s, fake GitHub at $FREEFALL_UPDAT
 upd() { "$FREEFALL_CLIENT" update "$@" --app "$APP" --profile "$PROFILE" --python "$PY" 2>>"$W/freefall-client.err"; }
 unchanged() {  # the installed stub is still 0.2.0, nothing staged next to it
   [ "$(version "$APP")" = 0.2.0 ] || die "$1: the installed app changed"
-  [ "$(ls -A "$APPS")" = Freefall.app ] || die "$1: something was left next to the app: $(ls -A "$APPS")"
+  [ "$(ls -A "$APPS")" = Skye.app ] || die "$1: something was left next to the app: $(ls -A "$APPS")"
 }
 refused() {  # refused NAME WORDS: install must fail with WORDS and change nothing
   if out=$(upd install --confirm download,restart); then die "$1 was installed: $out"; fi
@@ -87,10 +87,10 @@ cp "$REL/freefall-update.json.sig" "$W/good.sig"
 refused "bad signature" "not signed by Freefall"
 cp "$W/good.sig" "$REL/freefall-update.json.sig"
 
-cp "$REL/Freefall-macOS.dmg" "$W/good.dmg"
-printf 'X' | dd of="$REL/Freefall-macOS.dmg" bs=1 seek=2000 conv=notrunc 2>/dev/null
+cp "$REL/Skye-macOS.dmg" "$W/good.dmg"
+printf 'X' | dd of="$REL/Skye-macOS.dmg" bs=1 seek=2000 conv=notrunc 2>/dev/null
 refused "bad hash" "SHA-256"
-cp "$W/good.dmg" "$REL/Freefall-macOS.dmg"
+cp "$W/good.dmg" "$REL/Skye-macOS.dmg"
 
 /usr/bin/plutil -replace CFBundleShortVersionString -string 0.4.0 "$APP/Contents/Info.plist"
 if out=$(upd install --confirm download,restart); then die "downgrade installed: $out"; fi
@@ -106,17 +106,17 @@ ok "check offers 0.3.0 to 0.2.0"
 
 if out=$(upd install --confirm download); then die "installed without the restart confirmation"; fi
 [ "$(version "$APP")" = 0.2.0 ] || die "installed without the restart confirmation"
-[ "$(version "$APPS/.Freefall-update.app")" = 0.3.0 ] || die "nothing staged after Download"
+[ "$(version "$APPS/.Skye-update.app")" = 0.3.0 ] || die "nothing staged after Download"
 ok "after Download alone, 0.3.0 is only staged (hidden, verified); the app is unchanged"
 
 T1=$(date +%s)
 out=$(upd install --confirm download,restart) || die "install failed: $out"
 echo "$out" | sed 's/^/     /'
 [ "$(version "$APP")" = 0.3.0 ] || die "installed app is $(version "$APP")"
-[ "$(version "$PROFILE/Freefall-previous.app")" = 0.2.0 ] || die "previous app not kept"
-[ "$(ls -A "$APPS")" = Freefall.app ] || die "left over next to the app: $(ls -A "$APPS")"
+[ "$(version "$PROFILE/Skye-previous.app")" = 0.2.0 ] || die "previous app not kept"
+[ "$(ls -A "$APPS")" = Skye.app ] || die "left over next to the app: $(ls -A "$APPS")"
 /usr/bin/codesign --verify --strict "$APP" || die "installed app signature broken"
-[ "$("$APP/Contents/MacOS/Freefall")" = "stub 0.3.0" ] || die "installed app does not run"
+[ "$("$APP/Contents/MacOS/Skye")" = "stub 0.3.0" ] || die "installed app does not run"
 ok "upgraded 0.2.0 -> 0.3.0 in $(( $(date +%s) - T1 ))s, old one kept in the profile"
 
 # ---------------------------------------------------------------- rollback

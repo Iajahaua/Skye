@@ -282,7 +282,7 @@ def test_brain_rejects_browser_origins_and_bad_handshakes(monkeypatch):
     from websockets.asyncio.client import connect
     from websockets.asyncio.server import serve as listen
     from websockets.exceptions import InvalidStatus, ConnectionClosedError
-    from freefall import server
+    from skye import server
 
     async def run():
         ready = asyncio.get_running_loop().create_future()
@@ -320,7 +320,7 @@ def test_http_auth(monkeypatch):
     import secrets
 
     monkeypatch.delenv("FREEFALL_MCP_TOKEN", raising=False)
-    with pytest.raises(ValueError, match="FREEFALL_MCP_TOKEN"):
+    with pytest.raises(ValueError, match="SKYE_MCP_TOKEN"):
         build(http=True).streamable_http_app()
     token = secrets.token_hex(32)
     monkeypatch.setenv("FREEFALL_MCP_TOKEN", token)
@@ -520,7 +520,7 @@ def test_port_probes_do_not_log_handshake_tracebacks(monkeypatch):
     import logging
     from pathlib import Path
     from websockets.asyncio.server import serve as listen
-    from freefall import server
+    from skye import server
 
     records: list[logging.LogRecord] = []
 
@@ -622,7 +622,7 @@ def test_push_to_talk_over_the_cap_says_so_and_sends_nothing(monkeypatch):
             await send(ws, "input.audio.end")
             message = (await until(ws, "error", code="audio"))["message"]
             assert message == (
-                "That push to talk ran past 120 s, the most Freefall transcribes at a time. "
+                "That push to talk ran past 120 s, the most Skye transcribes at a time. "
                 "Nothing was sent. Say it in shorter parts, or type it."
             )
             # The next push to talk works again.

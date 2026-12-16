@@ -10,7 +10,7 @@ import pytest
 from brain_host import as_brain_host
 from ws_test_server import socket_dir, ws_connection
 
-from freefall import instant, platforms
+from skye import instant, platforms
 from freefall.brain.prompt import SYSTEM_PROMPT, GUIDE_PROMPT, system_prompt
 from freefall.commands import parse_line
 from freefall.config import Config

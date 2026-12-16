@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from freefall import catalog
+from skye import catalog
 from freefall.cli import main
 from freefall.config import Config, load_config
 from freefall.providers import get_provider
@@ -213,7 +213,7 @@ def test_tool_call_lines_follow_the_declared_argument_order():
 
 
 def test_run_dry_run_with_vercel_against_the_fake_gateway(offline, server, monkeypatch, tmp_path, capsys):
-    """Done check: `freefall run --provider vercel:<model>` plans in dry run
+    """Done check: `skye run --provider vercel:<model>` plans in dry run
     through the fake gateway (tool call turn, then a text turn)."""
     from test_voice_local import _fake_capture
 
@@ -369,7 +369,7 @@ def test_catalog_with_no_network_and_no_cache_is_a_plain_error(offline, monkeypa
 
 
 def test_models_command_lists_only_qualifying_models(offline, server, monkeypatch, tmp_path, capsys):
-    """Done check: `freefall models --provider openrouter --vision --tools`."""
+    """Done check: `skye models --provider openrouter --vision --tools`."""
     catalog_cfg(monkeypatch, server, tmp_path)
     conf = tmp_path / "c.toml"
     conf.write_text(f'data_dir = "{tmp_path.as_posix()}"\n')
@@ -444,7 +444,7 @@ def test_ollama_is_detected_by_spec_or_its_loopback_port():
 
 
 def test_doctor_lists_the_vercel_key_by_name_only(monkeypatch, capsys):
-    from freefall import cli
+    from skye import cli
 
     monkeypatch.setenv("AI_GATEWAY_API_KEY", KEY)
     monkeypatch.setattr(cli, "_perm_checks", lambda: [])
@@ -522,11 +522,11 @@ def test_a_cloned_repo_config_cannot_set_reasoning_effort(tmp_path, monkeypatch,
     monkeypatch.setattr(config, "CONFIG_PATHS", [tmp_path / "none.toml", config.CWD_CONFIG])
     monkeypatch.chdir(repo)
     monkeypatch.delenv("FREEFALL_REASONING_EFFORT", raising=False)
-    (repo / "freefall.toml").write_text('reasoning_effort = "high"\nmax_turns = 7\n', encoding="utf-8")
+    (repo / "skye.toml").write_text('reasoning_effort = "high"\nmax_turns = 7\n', encoding="utf-8")
     cfg = config.load_config()
     assert cfg.reasoning_effort == "" and cfg.max_turns == 7
     assert "reasoning_effort" in capsys.readouterr().err
     # The user's own config (or --config) and the real environment still set it.
-    assert config.load_config(repo / "freefall.toml").reasoning_effort == "high"
+    assert config.load_config(repo / "skye.toml").reasoning_effort == "high"
     monkeypatch.setenv("FREEFALL_REASONING_EFFORT", "none")
     assert config.load_config().reasoning_effort == "none"

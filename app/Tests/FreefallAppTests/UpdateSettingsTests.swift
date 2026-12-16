@@ -13,7 +13,7 @@ import Testing
     defer { store.removePersistentDomain(forName: suite) }
     let state = AppState(store: store)
     #expect(!state.updateDaily)
-    let u = UpdateController(state: state, appURL: URL(fileURLWithPath: "/nonexistent/Freefall.app"), current: "0.2.0")
+    let u = UpdateController(state: state, appURL: URL(fileURLWithPath: "/nonexistent/Skye.app"), current: "0.2.0")
     u.dailyTick()
     #expect(u.phase == .idle)
     #expect(store.object(forKey: "updateLastCheck") == nil)  // nothing was asked
@@ -33,7 +33,7 @@ import Testing
     guard let store = UserDefaults(suiteName: suite) else { return }
     store.removePersistentDomain(forName: suite)
     defer { store.removePersistentDomain(forName: suite) }
-    let u = UpdateController(state: AppState(store: store), appURL: URL(fileURLWithPath: "/nonexistent/Freefall.app"),
+    let u = UpdateController(state: AppState(store: store), appURL: URL(fileURLWithPath: "/nonexistent/Skye.app"),
                              current: "0.2.0")
     #expect(u.menuTitle == "Check for Updates…" && u.menuEnabled)
 }

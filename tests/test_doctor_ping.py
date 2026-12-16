@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from freefall import cli
+from skye import cli
 from freefall.config import Config
 from freefall.providers import gemini
 from freefall.providers.base import ProviderError

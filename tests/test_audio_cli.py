@@ -207,7 +207,7 @@ def test_voice_source_failure_is_reported_not_hung(monkeypatch):
     the source is a stub that raises."""
     import types
 
-    from freefall import audio, cli
+    from skye import audio, cli
     from freefall.config import Config
 
     async def broken_mic(*_a, **_k):

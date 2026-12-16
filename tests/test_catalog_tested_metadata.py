@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from freefall import catalog
+from skye import catalog
 from freefall.config import Config
 
 

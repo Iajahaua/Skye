@@ -20,11 +20,11 @@ use freefall_client_core::privacy::{CaptureScope, ProcessProbe, TargetBinding, e
 use freefall_client_core::protocol::Mode;
 use freefall_client_core::runner::{self, Args, FAKE_TARGET, RunHooks};
 use freefall_client_core::safety::{EVENT_TAG, UserEventKind};
-use freefall_linux::atspi_dbus::DbusSource;
-use freefall_linux::ax::AtspiAx;
-use freefall_linux::monitor::ChannelMonitor;
-use freefall_linux::proc::ProcProbe;
-use freefall_linux::x11::{X11, X11Capture, XTestInput, start_monitor};
+use skye_linux::atspi_dbus::DbusSource;
+use skye_linux::ax::AtspiAx;
+use skye_linux::monitor::ChannelMonitor;
+use skye_linux::proc::ProcProbe;
+use skye_linux::x11::{X11, X11Capture, XTestInput, start_monitor};
 use serde_json::Value;
 
 fn enabled() -> bool {
@@ -210,7 +210,7 @@ fn xvfb_end_to_end() {
             .read_line(&mut line)
             .unwrap();
         let port = line.trim().strip_prefix("PORT ").unwrap().to_string();
-        let real = freefall_linux::real_backends(Mode::DryRun, Some("freefall-fixture")).unwrap_or_else(|err| {
+        let real = skye_linux::real_backends(Mode::DryRun, Some("freefall-fixture")).unwrap_or_else(|err| {
             let x11 = X11::connect().unwrap().candidates(&ProcProbe);
             let atspi = DbusSource::connect().map(|mut d| d.app_names()).unwrap_or_default();
             panic!("{err}\nX11 candidates: {x11:?}\nAT-SPI apps: {atspi:?}")
@@ -225,12 +225,12 @@ fn xvfb_end_to_end() {
             seconds: 20,
         };
         assert!(real.monitor.is_some(), "the XInput2 monitor started");
-        let monitor = freefall_linux::require_monitor(Mode::DryRun, real.monitor).unwrap();
+        let monitor = skye_linux::require_monitor(Mode::DryRun, real.monitor).unwrap();
         let hooks = RunHooks {
             target: real.target.unwrap_or(FAKE_TARGET),
-            user_events: freefall_linux::user_monitor(monitor),
+            user_events: skye_linux::user_monitor(monitor),
         };
-        let out = runner::run_with(freefall_linux::CLIENT_NAME, &args, real.backends, hooks).unwrap();
+        let out = runner::run_with(skye_linux::CLIENT_NAME, &args, real.backends, hooks).unwrap();
         drop(brain.stdin.take());
         let _ = brain.wait();
         assert!(out[0].starts_with("session "), "{out:?}");

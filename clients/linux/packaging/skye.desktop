@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Skye
+Comment=Voice and screen assistant for your computer
+Exec=AppRun
+Icon=skye
+Terminal=true
+Categories=Utility;

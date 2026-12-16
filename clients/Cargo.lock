@@ -507,7 +507,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "freefall-linux"
+name = "skye-linux"
 version = "0.2.0"
 dependencies = [
  "freefall-client-core",
@@ -535,7 +535,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "freefall-windows"
+name = "skye-windows"
 version = "0.2.0"
 dependencies = [
  "freefall-client-core",

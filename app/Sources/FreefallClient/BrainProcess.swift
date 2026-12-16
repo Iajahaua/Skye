@@ -38,7 +38,7 @@ public final class BrainProcess {
 
     public static var defaultLogURL: URL {
         let dir = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Logs/Freefall")
+            .appendingPathComponent("Logs/Skye")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("brain.log")
     }
@@ -46,7 +46,7 @@ public final class BrainProcess {
     /// ~/Library/Application Support/Freefall/brain.json, written by `make app`.
     public static var installURL: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Freefall/brain.json")
+            .appendingPathComponent("Skye/brain.json")
     }
 
     public static func readInstall() -> BrainLaunch.Install? {
@@ -59,7 +59,7 @@ public final class BrainProcess {
         return [home + "/.local/bin/uv", "/opt/homebrew/bin/uv", "/usr/local/bin/uv", home + "/.cargo/bin/uv"]
     }
 
-    /// A `freefall` subcommand run with the installed brain's Python.
+    /// A `skye` subcommand run with the installed brain's Python.
     public static func tool(_ arguments: [String]) throws -> BrainLaunch.Command {
         try BrainLaunch.tool(install: readInstall(), bundlePath: Bundle.main.bundlePath, uvCandidates: uvCandidates,
                              arguments: arguments, exists: { FileManager.default.fileExists(atPath: $0) })

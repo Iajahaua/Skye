@@ -1,13 +1,13 @@
-# Freefall for Windows
+# Skye for Windows
 
 The Windows client: the shared Rust core (`../core`) plus real Windows
-backends. One binary, `freefall-windows`, talks to the brain over the loopback
+backends. One binary, `skye-windows`, talks to Skye's local brain over the loopback
 WebSocket like the macOS app does.
 
 ```
-freefall-windows [--brain ws://127.0.0.1:8765/v1/session] [--text "..."]
+skye-windows [--brain ws://127.0.0.1:8765/v1/session] [--text "..."]
                  [--mode dry-run|background|guide] [--private APP] [--seconds N]
-freefall-windows --fake ...      # fake backends, any OS: nothing captured or touched
+skye-windows --fake ...      # fake backends, any OS: nothing captured or touched
 ```
 
 Dry-run is the default. Full screen is the default capture scope; `--private
@@ -20,7 +20,7 @@ Command results and replies go to stdout. The exit status is 0 when the task
 is done, when you stopped it with Esc twice, or when there was no `--text`
 (a connection check); 1 when the brain stopped the task, `--seconds` ran out
 first or the run failed (no brain, for one), with the reason on stderr; 2 for bad arguments, including a blank
-`--text`. The Linux client (`freefall-linux`) shares this runner.
+`--text`. The Linux client (`skye-linux`) shares this runner.
 
 If every build script fails on Windows with `LNK1104: cannot open file
 ...build_script_build-*.exe`, the checkout path is too long: files under
@@ -51,13 +51,13 @@ the agent) applies while commands run or the agent holds a key or button,
 and not in background or guide mode, as in the macOS app: the rest of the
 batch never runs and held keys are let go.
 
-Esc twice may not reach Freefall while a window running as administrator
+Esc twice may not reach Skye while a window running as administrator
 has focus: Windows does not pass input meant for an elevated window to a
 non-elevated process's hooks. Click a normal window first, or close the
-terminal running `freefall-windows`. The client says so before the first frame.
+terminal running `skye-windows`. The client says so before the first frame.
 
 Drive mode needs a consent UI the headless binary does not have, so
-`freefall-windows` refuses `--mode drive` today (TODO in
+`skye-windows` refuses `--mode drive` today (TODO in
 `clients/core/src/runner.rs`). The drive fixes above are tested with fakes on
 any OS and, on the Windows runner, by `tests/e2e_windows.rs`; none has run on
 a real desktop yet.
@@ -105,24 +105,62 @@ above are fully tested on macOS.
 
 ## Packaging
 
-`packaging/build-msi.ps1` builds `Freefall-<version>-x64.msi` (WiX 5, pinned):
+### Build and install Skye on Windows
+
+Build the x64 MSI from a Windows PowerShell 7 terminal. The build host needs:
+
+- Rust `1.98.1` via rustup and the Visual Studio 2022 C++ Build Tools (MSVC linker).
+- Python 3.13 on `PATH` (`py -3.13` is also fine when passed as `-HostPython`).
+- .NET SDK 8 or later, plus network access for pinned Python, wheel and WiX downloads.
+
+From the repository root:
+
+```powershell
+pwsh clients/windows/packaging/build-msi.ps1 -HostPython py -Version 0.2.0
+```
+
+The script checks the dependency lock and Python archive signatures, builds the
+Skye client and isolated brain, then writes
+`clients/windows/packaging/out/Skye-0.2.0-x64.msi`. Install it with:
+
+```powershell
+msiexec /i clients/windows/packaging/out/Skye-0.2.0-x64.msi
+```
+
+Windows asks for administrator approval because the MSI installs under
+`Program Files` and adds Skye to the machine PATH. Start **Skye** from the
+Start menu. The first Windows release is unsigned; Smart App Control or
+Defender may show a reputation prompt. The build does not bypass those checks.
+
+For a disposable Windows machine, the CI install check verifies the MSI's
+Apps and Features entry, Start menu shortcut, packaged brain imports, and
+uninstall:
+
+```powershell
+pwsh clients/windows/packaging/check-msi.ps1 -Msi clients/windows/packaging/out/Skye-0.2.0-x64.msi
+```
+
+That check installs and removes the MSI, so don't run it on a machine where
+Skye is already installed.
+
+`packaging/build-msi.ps1` builds `Skye-<version>-x64.msi` (WiX 5, pinned):
 the release client in `bin\` (added to PATH), the python.org Windows
 embeddable Python in `brain\python\` (version and SHA-256 pinned in the
-script), the brain and its dependencies next to it, `freefall-brain.cmd`
-to start it on loopback, and `freefall.cmd`, the Start menu entry.
+script), the brain and its dependencies next to it, `skye-brain.cmd`
+to start it on loopback, and `skye.cmd`, the Start menu entry.
 
 - **What a user sees.** The installer shows the license, its progress and a
-  last page that says where Freefall was installed and that it is in the
+  last page that says where Skye was installed and that it is in the
   Start menu (WiX's UI extension, pinned to the WiX version). The Start menu
-  entry "Freefall" (all users) runs `freefall.cmd`. It first says that the
+  entry "Skye" (all users) runs `skye.cmd`. It first says that the
   Windows preview plans each task and shows what it would do, and does not
   click or type yet. It starts the brain in its own minimized window through
-  `freefall-brain.cmd`, unless a brain already answers. It waits up to a
-  minute for the connection check to pass (`freefall-windows --fake` with no
+  `skye-brain.cmd`, unless a brain already answers. It waits up to a
+  minute for the connection check to pass (`skye-windows --fake` with no
   task: fake backends, so the check installs no input hooks and captures no
-  screen), then asks for tasks and runs each one with `freefall-windows` in
+  screen), then asks for tasks and runs each one with `skye-windows` in
   dry-run. `cmd.exe` runs both launchers, so no new program ships for them;
-  the build writes them with CRLF line ends. Apps and features lists Freefall
+  the build writes them with CRLF line ends. Apps and features lists Skye
   with links to the project and its issues, and removes it.
 - **Install check.** The `msi` CI job and the release job run
   `packaging/check-msi.ps1` on the runner after the build. It installs the
@@ -169,7 +207,7 @@ to start it on loopback, and `freefall.cmd`, the Start menu entry.
   wheels (cffi, cryptography, msgpack, pillow, pydantic-core, pywin32,
   rpds-py, websockets). The build prints them; Smart App Control judges those
   by reputation.
-- **Isolated brain:** `freefall-brain.cmd` runs `python.exe -I -B`, so user
+- **Isolated brain:** `skye-brain.cmd` runs `python.exe -I -B`, so user
   site-packages, `PYTHONPATH` and `PYTHONUSERBASE` cannot load code into it.
 - **No build-machine paths:** the client is built with `--remap-path-prefix`
   for the checkout and the cargo home, pip installs with `--no-compile`,

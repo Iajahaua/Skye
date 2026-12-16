@@ -2,7 +2,7 @@
 
 from contextlib import closing
 
-from freefall import cli
+from skye import cli
 from freefall.providers.fake import FakeProvider
 from freefall.tasks import TaskStore
 from test_voice_local import _fake_capture
