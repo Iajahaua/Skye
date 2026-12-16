@@ -1,4 +1,5 @@
 """Wrap Skye's transparent 256px PNG mark in an ICNS container."""
+
 from __future__ import annotations
 
 import struct

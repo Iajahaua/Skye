@@ -1,4 +1,5 @@
 """Create Skye's Windows icon as a PNG-backed ICO, using only Python stdlib."""
+
 from __future__ import annotations
 
 import math
@@ -37,8 +38,13 @@ def png() -> bytes:
     rows = bytearray()
     # Supersampling smooths the tile and the diagonal strokes.
     samples = ((0.2, 0.2), (0.6, 0.2), (0.2, 0.6), (0.6, 0.6))
-    strokes = [((78, 177), (116, 141)), ((116, 141), (174, 73)), ((174, 73), (194, 155)),
-               ((89, 194), (119, 177)), ((103, 180), (130, 163))]
+    strokes = [
+        ((78, 177), (116, 141)),
+        ((116, 141), (174, 73)),
+        ((174, 73), (194, 155)),
+        ((89, 194), (119, 177)),
+        ((103, 180), (130, 163)),
+    ]
     for y in range(SIZE):
         rows.append(0)  # PNG filter: None
         for x in range(SIZE):
